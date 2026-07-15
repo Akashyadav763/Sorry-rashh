@@ -1,0 +1,769 @@
+/* ===========================================================
+   FINALE — One Last Thing...
+   Dark, dreamy, cinematic apology page.
+   =========================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Inter:wght@300;400;600;700&family=JetBrains+Mono:wght@400;600&display=swap');
+
+:root {
+    --finale-bg-1: #05010a;
+    --finale-bg-2: #0d0714;
+    --finale-pink: #ff5082;
+    --finale-pink-soft: #ffb3cf;
+    --finale-purple: #8a6bff;
+    --finale-purple-soft: #c9b8ff;
+    --finale-gold: #ffd27a;
+    --finale-text: rgba(255, 238, 244, 0.96);
+    --finale-text-dim: rgba(255, 225, 235, 0.62);
+    --finale-glass-bg: linear-gradient(160deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.02));
+    --finale-glass-border: rgba(255, 200, 220, 0.22);
+    --finale-font-display: 'Playfair Display', serif;
+    --finale-font-body: 'Inter', -apple-system, sans-serif;
+    --finale-font-mono: 'JetBrains Mono', 'Courier New', monospace;
+}
+
+*,
+*::before,
+*::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* CRITICAL FIX: several elements (.finale-video-stage, .finale-ending)
+   set their own `display: flex`, which otherwise overrides the browser's
+   default `[hidden] { display: none }` rule. That left them full-screen
+   and invisible-but-clickable while "hidden", silently swallowing clicks
+   on the question buttons underneath. This makes [hidden] always win. */
+[hidden] {
+    display: none !important;
+}
+
+html, body {
+    width: 100%;
+    height: 100%;
+}
+
+.finale-page {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    background: radial-gradient(ellipse at 25% 15%, rgba(255, 90, 150, 0.10), transparent 55%),
+                radial-gradient(ellipse at 80% 85%, rgba(140, 100, 255, 0.12), transparent 55%),
+                linear-gradient(180deg, var(--finale-bg-1) 0%, var(--finale-bg-2) 100%);
+    font-family: var(--finale-font-body);
+    color: var(--finale-text);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* ---- Starfield ---- */
+.finale-stars {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    transition: opacity 3.5s ease;
+}
+
+/* ---- Ambient glows ---- */
+.finale-glow {
+    position: absolute;
+    z-index: 1;
+    pointer-events: none;
+    border-radius: 50%;
+    filter: blur(90px);
+    opacity: 0.55;
+}
+
+.finale-glow--pink {
+    width: 46vw;
+    height: 46vw;
+    top: -10%;
+    left: -10%;
+    background: radial-gradient(circle, rgba(255, 80, 130, 0.35), transparent 70%);
+}
+
+.finale-glow--purple {
+    width: 50vw;
+    height: 50vw;
+    bottom: -14%;
+    right: -12%;
+    background: radial-gradient(circle, rgba(140, 100, 255, 0.30), transparent 70%);
+}
+
+/* ---- Floating petals ---- */
+.finale-petals {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.finale-petal {
+    position: absolute;
+    top: -5%;
+    width: 10px;
+    height: 13px;
+    border-radius: 60% 60% 60% 0% / 70% 70% 30% 30%;
+    background: radial-gradient(circle at 30% 30%, #ffd6e5, #ff5082 70%);
+    opacity: 0.85;
+    box-shadow: 0 0 8px rgba(255, 130, 180, 0.5);
+    animation-name: finale-petal-fall;
+    animation-timing-function: linear;
+    animation-fill-mode: forwards;
+}
+
+@keyframes finale-petal-fall {
+    0% {
+        transform: translate3d(0, -10vh, 0) rotate(0deg);
+        opacity: 0;
+    }
+    10% {
+        opacity: 0.9;
+    }
+    90% {
+        opacity: 0.7;
+    }
+    100% {
+        transform: translate3d(var(--finale-petal-drift, 40px), 115vh, 0) rotate(380deg);
+        opacity: 0;
+    }
+}
+
+/* ---- Opening flower stage ---- */
+.finale-flower-stage {
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    transition: opacity 1.4s ease;
+}
+
+.finale-flower-stage.finale-flower-stage--hidden {
+    opacity: 0;
+}
+
+.finale-flower {
+    font-size: 92px;
+    line-height: 1;
+    filter: drop-shadow(0 0 30px rgba(255, 120, 180, 0.75));
+    transform: scale(0) rotate(-18deg);
+    opacity: 0;
+}
+
+.finale-flower--opening {
+    animation: finale-bloom 2.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes finale-bloom {
+    0% {
+        transform: scale(0) rotate(-18deg);
+        opacity: 0;
+        filter: drop-shadow(0 0 6px rgba(255, 120, 180, 0.2)) blur(6px);
+    }
+    60% {
+        transform: scale(1.15) rotate(4deg);
+        opacity: 1;
+        filter: drop-shadow(0 0 34px rgba(255, 120, 180, 0.85)) blur(0);
+    }
+    100% {
+        transform: scale(1) rotate(0deg);
+        opacity: 1;
+        filter: drop-shadow(0 0 26px rgba(255, 120, 180, 0.75)) blur(0);
+    }
+}
+
+/* ---- Main glass card ---- */
+.finale-card {
+    position: relative;
+    z-index: 10;
+    width: min(640px, 88vw);
+    min-height: 220px;
+    max-height: 82vh;
+    padding: 44px 40px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    text-align: center;
+    background: var(--finale-glass-bg);
+    backdrop-filter: blur(22px) saturate(140%);
+    -webkit-backdrop-filter: blur(22px) saturate(140%);
+    border: 1px solid var(--finale-glass-border);
+    border-radius: 28px;
+    box-shadow: 0 30px 90px rgba(255, 60, 130, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    opacity: 0;
+    transition: opacity 1.4s ease;
+    overflow-y: auto;
+    scroll-behavior: smooth;
+}
+
+.finale-card.finale-card--show {
+    opacity: 1;
+}
+
+/* ---- Typewriter text ---- */
+/* Lines now stack vertically and stay on screen instead of fading
+   out one-by-one; the container grows downward as lines are added. */
+.finale-text {
+    width: 100%;
+    min-height: 120px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+.finale-line {
+    font-family: var(--finale-font-display);
+    font-size: clamp(19px, 3.2vw, 27px);
+    line-height: 1.65;
+    color: var(--finale-text);
+    text-shadow: 0 0 22px rgba(255, 120, 180, 0.4);
+    white-space: pre-line;
+    opacity: 1;
+}
+
+/* Only the most recently typed line shows the blinking cursor. */
+.finale-line::after {
+    content: '';
+    display: none;
+    width: 2px;
+    height: 0.9em;
+    margin-left: 3px;
+    background: var(--finale-pink-soft);
+    vertical-align: -0.1em;
+    animation: finale-cursor-blink 0.9s step-end infinite;
+}
+
+.finale-line:last-child::after {
+    display: inline-block;
+}
+
+.finale-line--typed:last-child::after {
+    opacity: 0.6;
+}
+
+/* Earlier (already-typed) lines are slightly dimmed so the newest
+   line still reads as the focal point, without disappearing. */
+.finale-line--typed:not(:last-child) {
+    color: var(--finale-text-dim);
+    text-shadow: none;
+}
+
+@keyframes finale-cursor-blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+}
+
+/* ---- Questions ---- */
+.finale-choices {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 26px;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity 1s ease, transform 1s ease;
+}
+
+.finale-choices.finale-choices--show {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.finale-choices.finale-choices--fade-out {
+    opacity: 0;
+    transform: translateY(-10px);
+}
+
+.finale-question {
+    font-family: var(--finale-font-display);
+    font-size: clamp(18px, 3vw, 24px);
+    line-height: 1.6;
+    text-shadow: 0 0 20px rgba(255, 120, 180, 0.4);
+}
+
+.finale-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    justify-content: center;
+}
+
+.finale-button {
+    font-family: var(--finale-font-body);
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    color: #fff;
+    padding: 13px 24px;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 999px;
+    background: linear-gradient(135deg, rgba(255, 80, 130, 0.55), rgba(140, 100, 255, 0.45));
+    box-shadow: 0 10px 30px rgba(255, 70, 120, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    cursor: pointer;
+    transition: transform 0.25s ease, box-shadow 0.25s ease, opacity 0.4s ease;
+}
+
+.finale-button:hover:not(:disabled) {
+    transform: translateY(-3px);
+    box-shadow: 0 14px 40px rgba(255, 80, 140, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.finale-button:disabled {
+    cursor: default;
+    opacity: 0.45;
+}
+
+.finale-button--selected {
+    opacity: 1 !important;
+    background: linear-gradient(135deg, rgba(255, 110, 150, 0.85), rgba(160, 120, 255, 0.75));
+    box-shadow: 0 0 26px rgba(255, 120, 180, 0.6);
+}
+
+/* ---- Cinematic video surprise ---- */
+.finale-video-stage {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity 1.2s ease;
+}
+
+.finale-video-stage.finale-video-stage--show {
+    opacity: 1;
+}
+
+.finale-video-backdrop {
+    position: absolute;
+    inset: -6%;
+    background: radial-gradient(ellipse at center, rgba(40, 10, 30, 0.9), rgba(4, 1, 8, 0.98) 75%);
+    backdrop-filter: blur(30px);
+    -webkit-backdrop-filter: blur(30px);
+}
+
+.finale-video-frame {
+    position: relative;
+    z-index: 2;
+    width: min(720px, 86vw);
+    aspect-ratio: 16 / 9;
+    border-radius: 28px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 210, 225, 0.25);
+    box-shadow: 0 40px 120px rgba(255, 60, 130, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.05) inset;
+    background: #000;
+}
+
+.finale-video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+/* ---- Ending ---- */
+.finale-ending {
+    position: absolute;
+    inset: 0;
+    z-index: 15;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 22px;
+    text-align: center;
+    opacity: 0;
+    transition: opacity 2.2s ease;
+}
+
+.finale-ending.finale-ending--show {
+    opacity: 1;
+}
+
+.finale-flower--ending {
+    font-size: 76px;
+    transform: scale(1);
+    opacity: 1;
+    animation: finale-ending-pulse 3.4s ease-in-out infinite;
+}
+
+@keyframes finale-ending-pulse {
+    0%, 100% { transform: scale(1); filter: drop-shadow(0 0 26px rgba(255, 120, 180, 0.7)); }
+    50% { transform: scale(1.08); filter: drop-shadow(0 0 40px rgba(255, 150, 200, 0.9)); }
+}
+
+.finale-ending-text {
+    font-family: var(--finale-font-display);
+    font-size: clamp(22px, 4vw, 32px);
+    line-height: 1.6;
+    color: var(--finale-text);
+    text-shadow: 0 0 26px rgba(255, 130, 190, 0.5);
+}
+
+.finale-heart {
+    display: inline-block;
+    animation: finale-heart-beat 1.6s ease-in-out infinite;
+}
+
+@keyframes finale-heart-beat {
+    0%, 100% { transform: scale(1); }
+    25% { transform: scale(1.14); }
+    40% { transform: scale(0.97); }
+}
+
+/* ---- Fade to black ---- */
+.finale-blackout {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: #000;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 1.6s ease;
+}
+
+.finale-blackout.finale-blackout--show {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+/* ---- Reduced motion ---- */
+@media (prefers-reduced-motion: reduce) {
+    * {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+/* ---- Responsive ---- */
+@media (max-width: 640px) {
+    .finale-card {
+        padding: 32px 24px;
+        min-height: 180px;
+    }
+
+    .finale-flower {
+        font-size: 68px;
+    }
+
+    .finale-flower--ending {
+        font-size: 56px;
+    }
+
+    .finale-buttons {
+        flex-direction: column;
+        width: 100%;
+    }
+
+    .finale-button {
+        width: 100%;
+    }
+
+    .finale-video-frame {
+        border-radius: 18px;
+    }
+}
+
+/* ===========================================================
+   EXTENDED FLOW — celebration, video loading, secret memory
+   scene, and post-credit terminal crash.
+   All new blocks reuse the same z-index bands, easing, and
+   glass/blur language established above (Open/Closed: nothing
+   above this line was touched).
+   =========================================================== */
+
+/* ---- Friendship celebration ---- */
+.finale-celebration {
+    position: fixed;
+    inset: 0;
+    z-index: 55;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    text-align: center;
+    opacity: 0;
+    transition: opacity 0.9s ease;
+    overflow: hidden;
+}
+
+.finale-celebration.finale-celebration--show {
+    opacity: 1;
+}
+
+.finale-celebration-text {
+    font-family: var(--finale-font-display);
+    font-size: clamp(24px, 4.4vw, 38px);
+    line-height: 1.5;
+    text-shadow: 0 0 28px rgba(255, 150, 200, 0.55);
+    animation: finale-celebration-bounce 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.finale-celebration-sub {
+    font-family: var(--finale-font-body);
+    font-weight: 600;
+    font-size: clamp(14px, 2.2vw, 18px);
+    color: var(--finale-text-dim);
+    letter-spacing: 0.5px;
+}
+
+@keyframes finale-celebration-bounce {
+    0% { transform: scale(0.4); opacity: 0; }
+    60% { transform: scale(1.12); opacity: 1; }
+    100% { transform: scale(1); opacity: 1; }
+}
+
+.finale-confetti-layer,
+.finale-hearts-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.finale-confetti-piece {
+    position: absolute;
+    top: -5%;
+    width: 9px;
+    height: 14px;
+    opacity: 0.95;
+    animation-name: finale-confetti-fall;
+    animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1);
+    animation-fill-mode: forwards;
+}
+
+@keyframes finale-confetti-fall {
+    0% {
+        transform: translate3d(0, -10vh, 0) rotate(0deg);
+        opacity: 0;
+    }
+    8% { opacity: 1; }
+    100% {
+        transform: translate3d(var(--finale-confetti-drift, 60px), 110vh, 0) rotate(600deg);
+        opacity: 0.9;
+    }
+}
+
+.finale-floating-heart {
+    position: absolute;
+    bottom: -8%;
+    font-size: 20px;
+    opacity: 0;
+    animation-name: finale-heart-float;
+    animation-timing-function: ease-out;
+    animation-fill-mode: forwards;
+    filter: drop-shadow(0 0 10px rgba(255, 130, 180, 0.6));
+}
+
+@keyframes finale-heart-float {
+    0% { transform: translate3d(0, 0, 0) scale(0.6); opacity: 0; }
+    15% { opacity: 1; }
+    100% { transform: translate3d(var(--finale-heart-drift, 20px), -105vh, 0) scale(1); opacity: 0; }
+}
+
+.finale-sparkle {
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--finale-gold);
+    box-shadow: 0 0 12px 4px rgba(255, 210, 122, 0.75);
+    animation: finale-sparkle-pop 1.1s ease-out forwards;
+}
+
+@keyframes finale-sparkle-pop {
+    0% { transform: scale(0); opacity: 0; }
+    40% { transform: scale(1.3); opacity: 1; }
+    100% { transform: scale(0.4); opacity: 0; }
+}
+
+/* ---- Video loading / memory recovery loader (shared) ---- */
+.finale-loading-stage {
+    position: fixed;
+    inset: 0;
+    z-index: 58;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 22px;
+    text-align: center;
+    opacity: 0;
+    transition: opacity 0.9s ease;
+    background: radial-gradient(ellipse at center, rgba(30, 8, 22, 0.85), rgba(3, 1, 7, 0.97) 78%);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+}
+
+.finale-loading-stage.finale-loading-stage--show {
+    opacity: 1;
+}
+
+.finale-loading-label {
+    font-family: var(--finale-font-display);
+    font-size: clamp(18px, 3vw, 24px);
+    color: var(--finale-text);
+    text-shadow: 0 0 20px rgba(255, 120, 180, 0.4);
+}
+
+.finale-loading-spinner {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    border: 3px solid rgba(255, 200, 220, 0.2);
+    border-top-color: var(--finale-pink);
+    animation: finale-spin 0.9s linear infinite;
+}
+
+@keyframes finale-spin {
+    to { transform: rotate(360deg); }
+}
+
+.finale-progress-track {
+    width: min(320px, 70vw);
+    height: 8px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.12);
+    overflow: hidden;
+    border: 1px solid rgba(255, 210, 225, 0.2);
+}
+
+.finale-progress-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--finale-pink), var(--finale-purple));
+    box-shadow: 0 0 14px rgba(255, 120, 180, 0.6);
+    transition: width 0.35s ease;
+}
+
+.finale-progress-percent {
+    font-family: var(--finale-font-mono);
+    font-size: 13px;
+    letter-spacing: 1px;
+    color: var(--finale-text-dim);
+}
+
+.finale-access-granted {
+    font-family: var(--finale-font-mono);
+    font-size: clamp(16px, 2.6vw, 20px);
+    letter-spacing: 2px;
+    color: var(--finale-gold);
+    text-shadow: 0 0 18px rgba(255, 210, 122, 0.6);
+    opacity: 0;
+    transition: opacity 0.6s ease;
+}
+
+.finale-access-granted.finale-access-granted--show {
+    opacity: 1;
+}
+
+/* ---- Post-credit terminal crash ---- */
+.finale-terminal-stage {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #000;
+    opacity: 0;
+    transition: opacity 0.8s ease;
+}
+
+.finale-terminal-stage.finale-terminal-stage--show {
+    opacity: 1;
+}
+
+.finale-terminal-window {
+    width: min(560px, 88vw);
+    padding: 28px 30px;
+    border-radius: 14px;
+    background: rgba(6, 10, 8, 0.92);
+    border: 1px solid rgba(120, 255, 170, 0.25);
+    box-shadow: 0 0 60px rgba(80, 255, 160, 0.12), inset 0 0 40px rgba(0, 0, 0, 0.6);
+    font-family: var(--finale-font-mono);
+    color: #a9ffcb;
+    text-align: left;
+    min-height: 160px;
+}
+
+.finale-terminal-line {
+    font-size: 14px;
+    line-height: 1.9;
+    white-space: pre-wrap;
+    opacity: 0.95;
+}
+
+.finale-terminal-line--error {
+    color: #ff6b7a;
+    text-shadow: 0 0 10px rgba(255, 90, 110, 0.6);
+}
+
+.finale-terminal-window--crash {
+    border-color: rgba(255, 90, 110, 0.4);
+    box-shadow: 0 0 60px rgba(255, 60, 90, 0.25), inset 0 0 40px rgba(0, 0, 0, 0.6);
+}
+
+/* Screen shake used when the "system crash" hits */
+.finale-page.finale-shake {
+    animation: finale-shake-kf 0.55s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+@keyframes finale-shake-kf {
+    10%, 90% { transform: translate3d(-1px, 0, 0); }
+    20%, 80% { transform: translate3d(2px, 0, 0); }
+    30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+    40%, 60% { transform: translate3d(4px, 0, 0); }
+}
+
+/* Glass crack overlay */
+.finale-crack-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 95;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+}
+
+.finale-crack-overlay.finale-crack-overlay--show {
+    opacity: 1;
+}
+
+.finale-crack-overlay svg {
+    width: 100%;
+    height: 100%;
+}
+
+.finale-crack-overlay path {
+    fill: none;
+    stroke: rgba(255, 255, 255, 0.55);
+    stroke-width: 1.4;
+    filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.4));
+}
+
+@media (max-width: 640px) {
+    .finale-terminal-window {
+        padding: 20px 18px;
+    }
+
+    .finale-terminal-line {
+        font-size: 12.5px;
+    }
+}

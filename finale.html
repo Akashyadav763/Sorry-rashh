@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <meta name="description"
+          content="One Last Thing...">
+
+    <title>One Last Thing... 🌸</title>
+
+    <link rel="stylesheet" href="css/finale.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Inter:wght@300;400;600;700&family=JetBrains+Mono:wght@400;600&display=swap"
+          rel="stylesheet">
+
+</head>
+
+<body class="finale-page" id="finalePage">
+
+    <!-- Ambient starfield -->
+    <canvas class="finale-stars" id="finaleStars"></canvas>
+
+    <!-- Ambient glow gradients -->
+    <div class="finale-glow finale-glow--pink"></div>
+    <div class="finale-glow finale-glow--purple"></div>
+
+    <!-- Soft floating petals, spawned continuously by JS -->
+    <div class="finale-petals" id="finalePetals" aria-hidden="true"></div>
+
+    <!-- ============================================================
+         OPENING — a single flower blooms before anything else
+         ============================================================ -->
+    <div class="finale-flower-stage" id="finaleFlowerStage">
+        <div class="finale-flower finale-flower--opening" id="finaleOpeningFlower">🌸</div>
+    </div>
+
+    <!-- ============================================================
+         MAIN CARD — typewriter story, questions, thank-you,
+         and (reused) the secret-memory typewriter beat later on
+         ============================================================ -->
+    <main class="finale-card" id="finaleCard">
+
+        <div class="finale-text" id="finaleText" aria-live="polite"></div>
+
+        <!-- Question 1 -->
+        <section class="finale-choices" id="finaleQuestionOne" hidden>
+            <p class="finale-question">
+                Flower bloom ayindi...<br>
+                Mari...<br>
+                Rashh smile bloom ayinda...? 🌸😊
+            </p>
+            <div class="finale-buttons">
+                <button class="finale-button" type="button" data-answer="yes">😊 Yes</button>
+                <button class="finale-button" type="button" data-answer="konchem">🤭 Konchem</button>
+                <button class="finale-button" type="button" data-answer="maybe">😌 Maybe</button>
+            </div>
+        </section>
+
+        <!-- Question 2 -->
+        <section class="finale-choices" id="finaleQuestionTwo" hidden>
+            <p class="finale-question">
+                Oka last question...<br>
+                Akash meedha...<br>
+                Kopam konchem tagginda...? 🥺
+            </p>
+            <div class="finale-buttons">
+                <button class="finale-button" type="button" data-answer="avunu">😊 Avunu</button>
+                <button class="finale-button" type="button" data-answer="konchem">🤏 Konchem</button>
+                <button class="finale-button" type="button" data-answer="ledhu">😒 Inka Ledhu</button>
+            </div>
+        </section>
+
+        <!-- Question 3 (new) -->
+        <section class="finale-choices" id="finaleQuestionThree" hidden>
+            <p class="finale-question">
+                Oka last last question... 🥺<br>
+                Can we start again...<br>
+                Not as strangers...<br>
+                Friends...? 🤝❤️
+            </p>
+            <div class="finale-buttons">
+                <button class="finale-button" type="button" data-answer="okayy">😊 Okayy</button>
+                <button class="finale-button" type="button" data-answer="friends-forever">🤝 Friends Forever</button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ============================================================
+         NEW — Friendship celebration burst
+         ============================================================ -->
+    <section class="finale-celebration" id="finaleCelebration" hidden>
+        <div class="finale-confetti-layer" id="finaleConfettiLayer" aria-hidden="true"></div>
+        <div class="finale-hearts-layer" id="finaleHeartsLayer" aria-hidden="true"></div>
+        <p class="finale-celebration-text">Yayyyyy 🥹❤️</p>
+        <p class="finale-celebration-sub">Mission Successful</p>
+        <p class="finale-celebration-sub">Friendship Restored</p>
+    </section>
+
+    <!-- ============================================================
+         Reusable loading stage — used both before the funny video
+         and again for the "memory recovery" secret scene
+         ============================================================ -->
+    <section class="finale-loading-stage" id="finaleLoadingStage" hidden>
+        <p class="finale-loading-label" id="finaleLoadingLabel">Loading Rashh Exclusive Content...</p>
+        <div class="finale-loading-spinner" id="finaleLoadingSpinner"></div>
+        <div class="finale-progress-track" id="finaleProgressTrack" hidden>
+            <div class="finale-progress-fill" id="finaleProgressFill"></div>
+        </div>
+        <p class="finale-progress-percent" id="finaleProgressPercent" hidden>0%</p>
+        <p class="finale-access-granted" id="finaleAccessGranted">Access Granted</p>
+    </section>
+
+    <!-- ============================================================
+         FUNNY SURPRISE — fade to black, then a cinematic video player
+         ============================================================ -->
+    <section class="finale-video-stage" id="finaleVideoStage" hidden>
+        <div class="finale-video-backdrop"></div>
+        <div class="finale-video-frame">
+            <video
+                class="finale-video"
+                id="finalVideo"
+                muted
+                playsinline
+                preload="auto">
+                <source src="assets/videos/funny.mp4" type="video/mp4">
+            </video>
+        </div>
+    </section>
+
+    <!-- ============================================================
+         NEW — Akash's Little Secret: nostalgic "secret watch" clip
+         ============================================================ -->
+    <section class="finale-video-stage" id="finaleSecretVideoStage" hidden>
+        <div class="finale-video-backdrop"></div>
+        <div class="finale-video-frame">
+            <video
+                class="finale-video"
+                id="finaleSecretVideo"
+                muted
+                playsinline
+                preload="auto">
+                <source src="assets/videos/secret.mp4" type="video/mp4">
+            </video>
+        </div>
+    </section>
+
+    <!-- ============================================================
+         NEW — Akash's live reaction clip
+         ============================================================ -->
+    <section class="finale-video-stage" id="finaleReactionVideoStage" hidden>
+        <div class="finale-video-backdrop"></div>
+        <div class="finale-video-frame">
+            <video
+                class="finale-video"
+                id="finaleReactionVideo"
+                muted
+                playsinline
+                preload="auto">
+                <source src="assets/videos/final1.mp4" type="video/mp4">
+            </video>
+        </div>
+    </section>
+
+    <!-- ============================================================
+         ENDING — flowers fall, stars fade, one flower remains
+         ============================================================ -->
+    <section class="finale-ending" id="finaleEnding" hidden>
+        <div class="finale-flower finale-flower--ending" id="finaleEndingFlower">🌸</div>
+        <p class="finale-ending-text" id="finaleEndingText">
+            Keep Smiling...<br>
+            Rashh. <span class="finale-heart">❤️</span>
+        </p>
+    </section>
+
+    <!-- ============================================================
+         NEW — Post-credit scene: cinematic terminal / love-meter crash
+         ============================================================ -->
+    <section class="finale-terminal-stage" id="finaleTerminalStage" hidden>
+        <div class="finale-terminal-window" id="finaleTerminalWindow">
+            <div id="finaleTerminalLines"></div>
+        </div>
+    </section>
+    <div class="finale-crack-overlay" id="finaleCrackOverlay" aria-hidden="true">
+        <svg viewBox="0 0 800 600" preserveAspectRatio="none">
+            <path d="M400 300 L 340 120 M400 300 L 470 80 M400 300 L 220 200 M400 300 L 610 230 M400 300 L 300 480 M400 300 L 520 470 M400 300 L 180 380 M400 300 L 650 400" />
+        </svg>
+    </div>
+
+    <!-- Full-screen fade-to-black transitions -->
+    <div class="finale-blackout" id="finaleBlackout"></div>
+
+    <!-- Background music — a single continuous track that plays for
+         the whole page, pausing only for each video's own audio and
+         picking back up right after (see finale.js). Playback is
+         guarded so a missing file never blocks the sequence.
+         finaleEndingMusic/finalePianoMusic are kept here unused, as
+         easy drop-in slots if separate tracks are added later. -->
+    <audio id="finaleBgMusic" loop preload="auto">
+        <source src="assets/music/bg.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="finaleEndingMusic" loop preload="auto" hidden>
+        <source src="assets/music/bg.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="finalePianoMusic" loop preload="auto" hidden>
+        <source src="assets/music/bg.mp3" type="audio/mpeg">
+    </audio>
+
+    <script src="js/finale.js"></script>
+
+</body>
+
+</html>

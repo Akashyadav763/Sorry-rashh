@@ -1,0 +1,377 @@
+/* ==========================================
+   BEAR PAGE
+========================================== */
+
+.bear-page{
+    position:relative;
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    overflow:hidden;
+    padding:40px;
+}
+
+/* ==========================================
+   BACKGROUND
+========================================== */
+
+.bear-bg-stars{
+
+    position:fixed;
+    inset:0;
+
+    background-image:
+    radial-gradient(rgba(255,255,255,.9) 1px,transparent 1px);
+
+    background-size:55px 55px;
+
+    opacity:.12;
+
+    animation:bearStarsMove 80s linear infinite;
+
+    z-index:-2;
+
+}
+
+.bear-bg-glow{
+
+    position:fixed;
+    inset:0;
+
+    background:
+    radial-gradient(circle at top,#7b4cff 0%,transparent 45%),
+    radial-gradient(circle at bottom,#ff5ca8 0%,transparent 35%);
+
+    opacity:.18;
+
+    z-index:-1;
+
+}
+
+/* ==========================================
+   LAYOUT
+========================================== */
+
+.bear-wrapper{
+
+    width:100%;
+    max-width:1200px;
+
+    display:flex;
+
+    justify-content:center;
+
+    align-items:center;
+
+    gap:70px;
+
+    flex-wrap:wrap;
+
+}
+
+/* ==========================================
+   IMAGE
+========================================== */
+
+.bear-character-section{
+
+    display:flex;
+
+    justify-content:center;
+
+    align-items:center;
+
+}
+
+.bear-image-wrapper{
+
+    width:330px;
+
+    height:330px;
+
+    border-radius:50%;
+
+    overflow:hidden;
+
+    border:5px solid rgba(255,255,255,.15);
+
+    box-shadow:
+        0 0 50px rgba(255,255,255,.12),
+        0 0 100px rgba(255,92,168,.15);
+
+    animation:bearFloat 4s ease-in-out infinite;
+
+}
+
+.bear-image{
+
+    width:100%;
+
+    height:100%;
+
+    object-fit:cover;
+
+    display:block;
+
+}
+
+/* ==========================================
+   CARD
+========================================== */
+
+.bear-dialog-card{
+
+    width:560px;
+
+    max-width:100%;
+
+    padding:40px;
+
+    border-radius:28px;
+
+    background:rgba(255,255,255,.08);
+
+    border:1px solid rgba(255,255,255,.12);
+
+    backdrop-filter:blur(18px);
+
+    -webkit-backdrop-filter:blur(18px);
+
+    box-shadow:
+        0 20px 60px rgba(0,0,0,.35);
+
+}
+
+/* ==========================================
+   HEADER
+========================================== */
+
+.bear-card-header{
+
+    display:flex;
+
+    align-items:center;
+
+    gap:14px;
+
+    margin-bottom:25px;
+
+}
+
+.bear-emoji{
+
+    font-size:2rem;
+
+}
+
+.bear-title{
+
+    font-family:"Playfair Display",serif;
+
+    color:#ffffff;
+
+    font-size:2.4rem;
+
+    font-weight:700;
+
+    letter-spacing:.5px;
+
+}
+
+/* ==========================================
+   DIALOGUE
+========================================== */
+
+.bear-dialog-text{
+
+    min-height:130px;
+
+    display:flex;
+
+    justify-content:center;
+
+    align-items:center;
+
+    text-align:center;
+
+    font-family:"Nunito",sans-serif;
+
+    font-size:1.28rem;
+
+    font-weight:600;
+
+    line-height:1.8;
+
+    color:#ffffff;
+
+    padding:15px;
+
+}
+
+.bear-dialog-text p{
+
+    width:100%;
+
+    animation:bearFade .35s ease;
+
+}
+
+/* ==========================================
+   BUTTON
+========================================== */
+
+.bear-continue-btn{
+
+    display:none;
+
+    margin-top:25px;
+
+    padding:16px 42px;
+
+    border:none;
+
+    border-radius:999px;
+
+    cursor:pointer;
+
+    font-family:"Nunito",sans-serif;
+
+    font-size:1rem;
+
+    font-weight:700;
+
+    color:#fff;
+
+    background:
+    linear-gradient(
+        135deg,
+        #ff5ca8,
+        #8b5cf6
+    );
+
+    transition:.35s;
+
+}
+
+.bear-continue-btn:hover{
+
+    transform:
+        translateY(-4px)
+        scale(1.03);
+
+    box-shadow:
+        0 0 35px rgba(255,92,168,.45);
+
+}
+
+/* ==========================================
+   ANIMATIONS
+========================================== */
+
+@keyframes bearFloat{
+
+    0%{
+
+        transform:
+        translateY(0);
+
+    }
+
+    50%{
+
+        transform:
+        translateY(-15px);
+
+    }
+
+    100%{
+
+        transform:
+        translateY(0);
+
+    }
+
+}
+
+@keyframes bearFade{
+
+    from{
+
+        opacity:0;
+
+        transform:
+        translateY(12px);
+
+    }
+
+    to{
+
+        opacity:1;
+
+        transform:
+        translateY(0);
+
+    }
+
+}
+
+@keyframes bearStarsMove{
+
+    from{
+
+        transform:translateY(0);
+
+    }
+
+    to{
+
+        transform:translateY(700px);
+
+    }
+
+}
+
+/* ==========================================
+   MOBILE
+========================================== */
+
+@media(max-width:900px){
+
+    .bear-wrapper{
+
+        flex-direction:column;
+
+        gap:35px;
+
+    }
+
+    .bear-image-wrapper{
+
+        width:230px;
+
+        height:230px;
+
+    }
+
+    .bear-dialog-card{
+
+        padding:28px;
+
+    }
+
+    .bear-title{
+
+        font-size:1.8rem;
+
+    }
+
+    .bear-dialog-text{
+
+        font-size:1.05rem;
+
+        min-height:120px;
+
+    }
+
+}

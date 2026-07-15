@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <meta name="description"
+          content="Magic Chuddama Rashh?">
+
+    <title>Magic Chuddama Rashh? 🌸</title>
+
+    <link rel="stylesheet" href="css/flower.css">
+
+    <link rel="preconnect"
+          href="https://fonts.googleapis.com">
+
+    <link rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Nunito:wght@400;600;700&display=swap"
+          rel="stylesheet">
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- Webcam -->
+
+    <video
+        id="webcam"
+        autoplay
+        playsinline>
+    </video>
+
+    <!-- Canvas -->
+
+    <canvas id="canvas"></canvas>
+
+    <!-- Cinematic ending canvas (heart formation, extra particles, petal explosion) -->
+
+    <canvas id="finaleCanvas"></canvas>
+
+    <!-- Background -->
+
+    <div class="gradient-overlay"></div>
+
+    <div class="glass-overlay"></div>
+
+    <div class="vignette"></div>
+
+    <!-- Loading -->
+
+    <div
+        class="loading-overlay"
+        id="loading">
+
+        <div class="loading-box">
+
+            <div class="loading-flower"></div>
+
+            <h1>🌸 Magic Chuddama Rashh?</h1>
+
+            <p>
+
+                Let's make every flower bloom...
+
+            </p>
+
+            <div class="loading-bar">
+
+                <div class="loading-progress"></div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Intro -->
+
+    <div
+        class="flower-intro"
+        id="flowerIntro">
+
+        <h1>
+
+            🌸 Magic Chuddama Rashh?
+
+        </h1>
+
+        <p>
+
+            Oka small game...
+
+            Ready aa?
+
+        </p>
+
+        <p>
+
+            Nuvvu touch chesina prati flower...
+
+            Bloom avuthundi. 🌸
+
+        </p>
+
+    </div>
+
+    <!-- Instructions -->
+
+    <div
+        class="instructions"
+        id="instructions">
+
+        <div class="instruction">
+
+            <span>🤏 Left Pinch</span>
+
+            <small>Bloom Flower</small>
+
+        </div>
+
+        <div class="instruction">
+
+            <span>🤏 Right Pinch</span>
+
+            <small>Grow Flower</small>
+
+        </div>
+
+        <div class="instruction">
+
+            <span>🌬 Move Hands</span>
+
+            <small>Spread Petals</small>
+
+        </div>
+
+    </div>
+
+    <!-- ============================================================
+         CINEMATIC ENDING SEQUENCE (hidden until final bloom)
+         ============================================================ -->
+
+    <div id="finaleSequence" class="finale-sequence" aria-hidden="true">
+
+        <!-- Cinematic dialogue lines, shown one at a time -->
+        <div id="finaleDialogue" class="finale-dialogue"></div>
+
+        <!-- Mission status glass card -->
+        <div id="missionCard" class="mission-card">
+
+            <h3 class="mission-title">Mission Status</h3>
+
+            <ul class="mission-list">
+                <li id="missionFlowers" class="mission-item">
+                    <span class="mission-icon">🌸</span>
+                    <span class="mission-text">Flowers Bloomed</span>
+                    <span class="mission-check">✔</span>
+                </li>
+                <li id="missionGarden" class="mission-item">
+                    <span class="mission-icon">❤️</span>
+                    <span class="mission-text">Garden Bloomed</span>
+                    <span class="mission-check">✔</span>
+                </li>
+                <li id="missionSmile" class="mission-item mission-pending">
+                    <span class="mission-icon">😊</span>
+                    <span class="mission-text" id="missionSmileText">Waiting for Rashh's Smile...</span>
+                </li>
+            </ul>
+
+            <div class="mission-progress-track">
+                <div id="missionProgressBar" class="mission-progress-bar"></div>
+            </div>
+
+        </div>
+
+        <!-- Final "One Last Thing" moment -->
+        <div id="finaleLastThing" class="finale-last-thing">
+            <div class="finale-last-heart">❤️</div>
+            <p>One Last Thing...</p>
+        </div>
+
+        <!-- Final button -->
+        <button id="finalButton" class="final-button">
+            ❤️ Read My Final Words
+        </button>
+
+    </div>
+
+    <!-- Petal explosion overlay, covers screen before navigating -->
+    <div id="petalExplosion" class="petal-explosion"></div>
+
+</div>
+
+<!-- MediaPipe -->
+
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4/hands.js"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils@0.3/camera_utils.js"></script>
+
+<script src="js/flower.js"></script>
+
+</body>
+
+</html>

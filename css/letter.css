@@ -1,0 +1,560 @@
+/* ==========================================================================
+   For Rashh... — letter.html styles
+   Namespace: every selector is prefixed with `letter-`
+   ========================================================================== */
+
+:root {
+  --l-bg-deep: #07040f;
+  --l-purple: #8b5cf6;
+  --l-purple-soft: #a78bfa;
+  --l-pink: #ec4899;
+  --l-pink-soft: #f9a8d4;
+  --l-paper: rgba(255, 247, 235, 0.07);
+  --l-paper-border: rgba(255, 240, 220, 0.22);
+  --l-ink: #f7ecd9;
+  --l-ink-dim: #cbb9a3;
+  --l-wax: #c81d47;
+  --l-font-heading: "Playfair Display", "Georgia", serif;
+  --l-font-hand: "Caveat", cursive;
+  --l-font-mono: "JetBrains Mono", "Courier New", monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* CRITICAL FIX: several scenes (.letter-envelope-scene, .letter-reading-scene,
+   etc.) declare their own `display: flex`, which otherwise overrides the
+   browser's default `[hidden] { display: none }` rule since both selectors
+   share the same specificity. Without this, a scene marked `hidden` in the
+   HTML would still render (and swallow clicks) underneath whatever scene is
+   actually visible. This makes [hidden] always win, no matter what a scene's
+   own display rule says. */
+[hidden] {
+  display: none !important;
+}
+
+html,
+body.letter-page {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  min-height: 100vh;
+  background: radial-gradient(circle at 15% 20%, #1c1038 0%, var(--l-bg-deep) 45%),
+    linear-gradient(180deg, var(--l-bg-deep) 0%, #08050f 100%);
+  color: var(--l-ink);
+  font-family: var(--l-font-hand);
+  overflow-x: hidden;
+}
+
+/* --------------------------------------------------------------------------
+   Ambient glow
+   -------------------------------------------------------------------------- */
+
+.letter-glow {
+  position: fixed;
+  border-radius: 50%;
+  filter: blur(100px);
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.5;
+  animation: letter-glow-drift 16s ease-in-out infinite;
+}
+
+.letter-glow-purple {
+  width: 34vw;
+  height: 34vw;
+  min-width: 260px;
+  min-height: 260px;
+  top: -8vw;
+  left: -6vw;
+  background: radial-gradient(circle, var(--l-purple) 0%, transparent 70%);
+}
+
+.letter-glow-pink {
+  width: 28vw;
+  height: 28vw;
+  min-width: 220px;
+  min-height: 220px;
+  bottom: -8vw;
+  right: -6vw;
+  background: radial-gradient(circle, var(--l-pink) 0%, transparent 70%);
+  animation-delay: -8s;
+}
+
+@keyframes letter-glow-drift {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(2.5vw, 2vw) scale(1.1); }
+}
+
+/* --------------------------------------------------------------------------
+   Floating petals
+   -------------------------------------------------------------------------- */
+
+.letter-petals-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.letter-petal {
+  position: absolute;
+  top: -8%;
+  font-size: 18px;
+  opacity: 0;
+  animation: letter-petal-fall linear forwards;
+  filter: drop-shadow(0 0 5px rgba(236, 72, 153, 0.35));
+}
+
+@keyframes letter-petal-fall {
+  0% {
+    opacity: 0;
+    transform: translateY(0) translateX(0) rotate(0deg);
+  }
+  8% {
+    opacity: 0.9;
+  }
+  90% {
+    opacity: 0.7;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(115vh) translateX(var(--l-petal-drift, 40px)) rotate(220deg);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Fireflies
+   -------------------------------------------------------------------------- */
+
+.letter-fireflies-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.letter-firefly {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #ffe9b8;
+  box-shadow: 0 0 8px 3px rgba(255, 233, 184, 0.75);
+  animation: letter-firefly-drift ease-in-out infinite,
+    letter-firefly-flicker ease-in-out infinite;
+}
+
+@keyframes letter-firefly-drift {
+  0% { transform: translate(0, 0); }
+  25% { transform: translate(18px, -22px); }
+  50% { transform: translate(-14px, -8px); }
+  75% { transform: translate(10px, 16px); }
+  100% { transform: translate(0, 0); }
+}
+
+@keyframes letter-firefly-flicker {
+  0%, 100% { opacity: 0.15; }
+  50% { opacity: 0.95; }
+}
+
+/* --------------------------------------------------------------------------
+   Stage
+   -------------------------------------------------------------------------- */
+
+.letter-stage {
+  position: relative;
+  z-index: 2;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 20px;
+}
+
+/* --------------------------------------------------------------------------
+   Envelope scene
+   -------------------------------------------------------------------------- */
+
+.letter-envelope-scene {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 22px;
+  opacity: 0;
+  animation: letter-fade-in 1s ease forwards 0.2s;
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+/* Safety-net class the JS applies once the intro video has finished and the
+   envelope is revealed — the keyframe animation above already handles the
+   fade once the element leaves [hidden], this just guarantees full opacity
+   even if a browser skips/interrupts the animation on an element that was
+   just unhidden. */
+.letter-envelope-scene.letter-envelope-scene--visible {
+  opacity: 1;
+}
+
+.letter-envelope-scene.letter-envelope-scene--leaving {
+  opacity: 0;
+  transform: translateY(-16px) scale(0.96);
+}
+
+@keyframes letter-fade-in {
+  to { opacity: 1; }
+}
+
+.letter-envelope {
+  position: relative;
+  width: min(300px, 78vw);
+  aspect-ratio: 3 / 2;
+  cursor: pointer;
+  perspective: 1000px;
+}
+
+.letter-envelope:focus-visible {
+  outline: 2px solid var(--l-pink-soft);
+  outline-offset: 6px;
+  border-radius: 8px;
+}
+
+.letter-envelope-back {
+  position: absolute;
+  inset: 0;
+  border-radius: 10px;
+  background: linear-gradient(160deg, #2a1c4d, #1a1030);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 25px 60px -18px rgba(139, 92, 246, 0.55);
+}
+
+.letter-envelope-paper-peek {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: 10%;
+  top: 14%;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #fff8ec, #f4e9d6);
+  transform: translateY(6%) scale(0.94);
+  opacity: 0.9;
+  transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.5s ease;
+  z-index: 1;
+}
+
+.letter-envelope-paper-peek.letter-envelope-paper-peek--sliding {
+  transform: translateY(-92%) scale(1.02);
+}
+
+.letter-envelope-flap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 62%;
+  background: linear-gradient(160deg, #37225f, #23153f);
+  clip-path: polygon(0 0, 100% 0, 50% 78%);
+  border-radius: 10px 10px 0 0;
+  transform-origin: top center;
+  transform: rotateX(0deg);
+  transition: transform 0.8s cubic-bezier(0.6, 0.02, 0.3, 1);
+  z-index: 2;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+}
+
+.letter-envelope-flap.letter-envelope-flap--open {
+  transform: rotateX(-125deg) translateY(-2px);
+}
+
+.letter-envelope-seal {
+  position: absolute;
+  top: 52%;
+  left: 50%;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle at 35% 30%, #ff5f7d, var(--l-wax) 70%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  box-shadow: 0 6px 16px rgba(200, 29, 71, 0.55), inset 0 0 6px rgba(0, 0, 0, 0.25);
+  z-index: 3;
+  transition: transform 0.4s ease, opacity 0.4s ease;
+}
+
+.letter-envelope-seal-heart {
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.35));
+  transform: scale(0.9);
+}
+
+.letter-envelope-seal.letter-envelope-seal--breaking {
+  animation: letter-seal-crack 0.5s ease forwards;
+}
+
+@keyframes letter-seal-crack {
+  0% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+  40% { transform: translate(-50%, -50%) scale(1.25) rotate(-6deg); }
+  100% { transform: translate(-50%, -50%) scale(0.3) rotate(12deg); opacity: 0; }
+}
+
+.letter-envelope-caption {
+  margin: 0;
+  font-family: var(--l-font-heading);
+  font-style: italic;
+  font-size: clamp(22px, 4vw, 28px);
+  color: var(--l-ink);
+  text-shadow: 0 0 18px rgba(236, 72, 153, 0.35);
+}
+
+.letter-envelope-hint {
+  margin: 0;
+  font-family: var(--l-font-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--l-ink-dim);
+  opacity: 0.75;
+  animation: letter-hint-pulse 2.4s ease-in-out infinite;
+}
+
+@keyframes letter-hint-pulse {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 0.9; }
+}
+
+/* --------------------------------------------------------------------------
+   Reading scene
+   -------------------------------------------------------------------------- */
+
+.letter-reading-scene {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  opacity: 0;
+  transform: translateY(14px);
+}
+
+.letter-reading-scene.letter-reading-scene--visible {
+  animation: letter-scene-in 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes letter-scene-in {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.letter-paper {
+  width: min(640px, 100%);
+  max-height: min(78vh, 680px);
+  border-radius: 18px;
+  background: var(--l-paper);
+  border: 1px solid var(--l-paper-border);
+  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.03) inset,
+    0 30px 90px -20px rgba(139, 92, 246, 0.45),
+    0 12px 40px -10px rgba(236, 72, 153, 0.25);
+  padding: 30px 32px 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  transform-origin: top center;
+  transform: scaleY(0.15);
+  opacity: 0;
+  transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.5s ease;
+}
+
+.letter-paper.letter-paper--unfolded {
+  transform: scaleY(1);
+  opacity: 1;
+}
+
+.letter-paper.letter-paper--folding {
+  transition: transform 1s cubic-bezier(0.6, 0.02, 0.3, 1), opacity 0.9s ease;
+  transform: scaleY(0.1) translateY(-6px);
+  opacity: 0;
+}
+
+.letter-title {
+  margin: 0;
+  font-family: var(--l-font-heading);
+  font-style: italic;
+  font-weight: 600;
+  font-size: clamp(24px, 4.4vw, 30px);
+  text-align: center;
+  color: var(--l-ink);
+  text-shadow: 0 0 20px rgba(236, 72, 153, 0.3);
+}
+
+.letter-body {
+  font-family: var(--l-font-hand);
+  font-size: clamp(20px, 3vw, 24px);
+  line-height: 1.55;
+  color: var(--l-ink);
+  overflow-y: auto;
+  padding-right: 6px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(236, 72, 153, 0.5) transparent;
+}
+
+.letter-body::-webkit-scrollbar {
+  width: 6px;
+}
+
+.letter-body::-webkit-scrollbar-thumb {
+  background: rgba(236, 72, 153, 0.45);
+  border-radius: 999px;
+}
+
+.letter-paragraph {
+  margin: 0 0 18px;
+}
+
+.letter-paragraph:last-child {
+  margin-bottom: 0;
+}
+
+.letter-line {
+  display: block;
+}
+
+.letter-signature {
+  text-align: right;
+  font-size: clamp(22px, 3.4vw, 26px);
+  color: var(--l-pink-soft);
+  margin-top: 4px;
+}
+
+.letter-cursor {
+  display: inline-block;
+  margin-left: 2px;
+  color: var(--l-pink-soft);
+  animation: letter-cursor-blink 0.9s steps(1) infinite;
+}
+
+@keyframes letter-cursor-blink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+/* --------------------------------------------------------------------------
+   Ending scene
+   -------------------------------------------------------------------------- */
+
+.letter-ending-scene {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 26px;
+  text-align: center;
+  opacity: 0;
+}
+
+.letter-ending-scene.letter-ending-scene--visible {
+  animation: letter-fade-in 0.9s ease forwards;
+}
+
+.letter-surprise-message {
+  margin: 0;
+  font-family: var(--l-font-heading);
+  font-style: italic;
+  font-size: clamp(20px, 3.6vw, 26px);
+  color: var(--l-ink);
+  text-shadow: 0 0 20px rgba(139, 92, 246, 0.4);
+}
+
+.letter-continue-button {
+  font-family: "Playfair Display", serif;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--l-ink);
+  padding: 14px 34px;
+  border-radius: 999px;
+  border: 1px solid var(--l-paper-border);
+  background: linear-gradient(120deg, rgba(139, 92, 246, 0.9), rgba(236, 72, 153, 0.9));
+  box-shadow: 0 12px 34px -10px rgba(236, 72, 153, 0.55);
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(10px);
+  pointer-events: none;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, opacity 0.6s ease;
+}
+
+.letter-continue-button.letter-continue-button--visible {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+  animation: letter-button-in 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes letter-button-in {
+  0% { opacity: 0; transform: translateY(10px) scale(0.92); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.letter-continue-button:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 18px 42px -8px rgba(236, 72, 153, 0.7);
+}
+
+/* --------------------------------------------------------------------------
+   Fade-to-black overlay for leaving the page
+   -------------------------------------------------------------------------- */
+
+.letter-fade-overlay {
+  position: fixed;
+  inset: 0;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 10;
+  transition: opacity 0.9s ease;
+}
+
+.letter-fade-overlay.letter-fade-overlay--active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* --------------------------------------------------------------------------
+   Responsive
+   -------------------------------------------------------------------------- */
+
+@media (max-width: 480px) {
+  .letter-paper {
+    padding: 24px 20px 22px;
+    max-height: 72vh;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Reduced motion
+   -------------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .letter-glow,
+  .letter-petal,
+  .letter-firefly,
+  .letter-envelope-hint,
+  .letter-cursor,
+  .letter-continue-button.letter-continue-button--visible {
+    animation: none !important;
+  }
+
+  .letter-envelope-flap,
+  .letter-envelope-paper-peek,
+  .letter-paper,
+  .letter-envelope-scene,
+  .letter-reading-scene,
+  .letter-ending-scene {
+    transition: opacity 0.3s ease !important;
+  }
+}

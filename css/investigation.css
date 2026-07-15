@@ -1,0 +1,446 @@
+/* ==========================================================================
+   R.A.S.H AI Investigation System — investigation.html styles
+   Namespace: every selector is prefixed with `investigation-`
+   ========================================================================== */
+
+:root {
+  --rash-bg-deep: #06040f;
+  --rash-bg-mid: #120a26;
+  --rash-purple: #8b5cf6;
+  --rash-purple-soft: #a78bfa;
+  --rash-pink: #ec4899;
+  --rash-pink-soft: #f9a8d4;
+  --rash-text: #f3f0ff;
+  --rash-text-dim: #b9b0d6;
+  --rash-glass: rgba(255, 255, 255, 0.06);
+  --rash-glass-border: rgba(255, 255, 255, 0.14);
+  --rash-error: #ff5c7a;
+  --rash-font-display: "Space Grotesk", "Segoe UI", sans-serif;
+  --rash-font-mono: "JetBrains Mono", "Courier New", monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body.investigation-page {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  min-height: 100vh;
+  background: radial-gradient(circle at 20% 15%, #1a0f38 0%, var(--rash-bg-deep) 45%),
+    linear-gradient(180deg, var(--rash-bg-deep) 0%, #08050f 100%);
+  color: var(--rash-text);
+  font-family: var(--rash-font-display);
+  overflow-x: hidden;
+  overflow-y: auto;
+  transition: opacity 0.9s cubic-bezier(0.4, 0, 0.2, 1),
+    filter 0.9s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+body.investigation-page.investigation-page--fade-out {
+  opacity: 0;
+  filter: blur(6px);
+}
+
+.investigation-card.investigation-card--leaving {
+  transition: transform 0.9s cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 0.9s cubic-bezier(0.4, 0, 0.2, 1);
+  transform: translateY(-10px) scale(0.96);
+  opacity: 0;
+}
+
+.investigation-button.investigation-button--leaving {
+  transition: transform 0.5s ease, opacity 0.5s ease;
+  transform: translateY(6px) scale(0.95);
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.investigation-page.investigation-page--fade-out {
+    filter: none;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Starfield canvas
+   -------------------------------------------------------------------------- */
+
+.investigation-stars-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* --------------------------------------------------------------------------
+   Ambient glow orbs
+   -------------------------------------------------------------------------- */
+
+.investigation-glow {
+  position: fixed;
+  border-radius: 50%;
+  filter: blur(90px);
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.55;
+  animation: investigation-glow-drift 14s ease-in-out infinite;
+}
+
+.investigation-glow-purple {
+  width: 32vw;
+  height: 32vw;
+  min-width: 260px;
+  min-height: 260px;
+  top: -6vw;
+  left: -6vw;
+  background: radial-gradient(circle, var(--rash-purple) 0%, transparent 70%);
+}
+
+.investigation-glow-pink {
+  width: 28vw;
+  height: 28vw;
+  min-width: 220px;
+  min-height: 220px;
+  bottom: -8vw;
+  right: -4vw;
+  background: radial-gradient(circle, var(--rash-pink) 0%, transparent 70%);
+  animation-delay: -7s;
+}
+
+@keyframes investigation-glow-drift {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(3vw, 2vw) scale(1.12); }
+}
+
+/* --------------------------------------------------------------------------
+   Stage / layout
+   -------------------------------------------------------------------------- */
+
+.investigation-stage {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  padding: 32px 20px;
+}
+
+/* --------------------------------------------------------------------------
+   Glass card
+   -------------------------------------------------------------------------- */
+
+.investigation-card {
+  width: min(620px, 100%);
+  border-radius: 22px;
+  background: var(--rash-glass);
+  border: 1px solid var(--rash-glass-border);
+  backdrop-filter: blur(22px) saturate(140%);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.03) inset,
+    0 30px 80px -20px rgba(139, 92, 246, 0.45),
+    0 10px 40px -10px rgba(236, 72, 153, 0.25);
+  padding: 0 0 22px 0;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(18px) scale(0.98);
+  animation: investigation-card-in 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes investigation-card-in {
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Terminal header
+   -------------------------------------------------------------------------- */
+
+.investigation-terminal-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--rash-glass-border);
+  background: linear-gradient(90deg, rgba(139, 92, 246, 0.15), rgba(236, 72, 153, 0.08));
+}
+
+.investigation-terminal-dots {
+  display: flex;
+  gap: 7px;
+  flex-shrink: 0;
+}
+
+.investigation-terminal-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  display: inline-block;
+  opacity: 0.85;
+  animation: investigation-dot-blink 2.4s ease-in-out infinite;
+}
+
+.investigation-terminal-dot--red {
+  background: #ff5f57;
+}
+
+.investigation-terminal-dot--amber {
+  background: #febc2e;
+  animation-delay: 0.3s;
+}
+
+.investigation-terminal-dot--green {
+  background: #28c840;
+  animation-delay: 0.6s;
+}
+
+@keyframes investigation-dot-blink {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 1; }
+}
+
+.investigation-terminal-label {
+  font-family: var(--rash-font-mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: var(--rash-text-dim);
+  flex: 1;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.investigation-terminal-signal {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--rash-pink-soft);
+  box-shadow: 0 0 8px 2px var(--rash-pink);
+  flex-shrink: 0;
+  animation: investigation-signal-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes investigation-signal-pulse {
+  0%, 100% { transform: scale(0.85); opacity: 0.6; }
+  50% { transform: scale(1.15); opacity: 1; }
+}
+
+/* --------------------------------------------------------------------------
+   Terminal body — one line, typewritten
+   -------------------------------------------------------------------------- */
+
+.investigation-terminal-body {
+  min-height: 132px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 28px 30px;
+}
+
+.investigation-text {
+  display: inline;
+  margin: 0;
+  font-family: var(--rash-font-mono);
+  font-size: clamp(15px, 2.6vw, 19px);
+  line-height: 1.6;
+  color: var(--rash-text);
+  letter-spacing: 0.01em;
+}
+
+.investigation-cursor {
+  display: inline-block;
+  margin-left: 3px;
+  font-family: var(--rash-font-mono);
+  font-size: clamp(15px, 2.6vw, 19px);
+  color: var(--rash-pink-soft);
+  animation: investigation-cursor-blink 0.9s steps(1) infinite;
+}
+
+@keyframes investigation-cursor-blink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+/* --------------------------------------------------------------------------
+   Progress bar
+   -------------------------------------------------------------------------- */
+
+.investigation-progress-wrap {
+  padding: 0 30px;
+}
+
+.investigation-progress-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 8px;
+  font-family: var(--rash-font-mono);
+}
+
+.investigation-progress-tag {
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: var(--rash-text-dim);
+}
+
+.investigation-progress-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--rash-purple-soft);
+  transition: color 0.3s ease;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 220px;
+}
+
+.investigation-progress-track {
+  position: relative;
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.investigation-progress-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--rash-purple), var(--rash-pink));
+  box-shadow: 0 0 12px 1px rgba(236, 72, 153, 0.6);
+  transition: width 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Overflow / glitch state, triggered during the "System Overflow" beat */
+.investigation-progress-fill.investigation-progress-fill--overflow {
+  width: 100% !important;
+  background: linear-gradient(90deg, var(--rash-error), var(--rash-pink), var(--rash-purple));
+  animation: investigation-progress-glitch 0.35s steps(2) infinite;
+}
+
+@keyframes investigation-progress-glitch {
+  0% { filter: hue-rotate(0deg) brightness(1); transform: translateX(0); }
+  50% { filter: hue-rotate(25deg) brightness(1.4); transform: translateX(1px); }
+  100% { filter: hue-rotate(-15deg) brightness(1); transform: translateX(-1px); }
+}
+
+.investigation-progress-label.investigation-progress-label--overflow {
+  color: var(--rash-error);
+}
+
+/* Full page tremor for the overflow moment */
+.investigation-stage.investigation-stage--shake {
+  animation: investigation-stage-shake 0.4s ease-in-out;
+}
+
+@keyframes investigation-stage-shake {
+  0%, 100% { transform: translate(0, 0); }
+  20% { transform: translate(-2px, 1px); }
+  40% { transform: translate(2px, -1px); }
+  60% { transform: translate(-1px, 2px); }
+  80% { transform: translate(1px, -2px); }
+}
+
+/* --------------------------------------------------------------------------
+   Continue button
+   -------------------------------------------------------------------------- */
+
+.investigation-button {
+  font-family: var(--rash-font-display);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--rash-text);
+  padding: 14px 34px;
+  border-radius: 999px;
+  border: 1px solid var(--rash-glass-border);
+  background: linear-gradient(120deg, rgba(139, 92, 246, 0.9), rgba(236, 72, 153, 0.9));
+  box-shadow: 0 12px 34px -10px rgba(236, 72, 153, 0.55);
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(14px);
+  pointer-events: none;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, opacity 0.6s ease, visibility 0.6s;
+}
+
+.investigation-button.investigation-button--visible {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+  animation: investigation-button-in 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes investigation-button-in {
+  0% { opacity: 0; transform: translateY(14px) scale(0.92); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.investigation-button:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 18px 42px -8px rgba(236, 72, 153, 0.7);
+}
+
+.investigation-button:focus-visible {
+  outline: 2px solid var(--rash-pink-soft);
+  outline-offset: 3px;
+}
+
+.investigation-button:active {
+  transform: translateY(-1px) scale(0.98);
+}
+
+/* --------------------------------------------------------------------------
+   Responsive
+   -------------------------------------------------------------------------- */
+
+@media (max-width: 480px) {
+  .investigation-terminal-body {
+    padding: 22px 18px;
+    min-height: 150px;
+  }
+
+  .investigation-progress-wrap {
+    padding: 0 18px 4px;
+  }
+
+  .investigation-terminal-label {
+    font-size: 10.5px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Reduced motion
+   -------------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .investigation-glow,
+  .investigation-terminal-dot,
+  .investigation-terminal-signal,
+  .investigation-cursor,
+  .investigation-progress-fill.investigation-progress-fill--overflow {
+    animation: none !important;
+  }
+
+  .investigation-card {
+    animation: none !important;
+    opacity: 1;
+    transform: none;
+  }
+
+  .investigation-button.investigation-button--visible {
+    animation: none !important;
+  }
+}

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>For Rashh...</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link
+  href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=Caveat:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+  rel="stylesheet"
+/>
+
+<link rel="stylesheet" href="css/letter.css" />
+</head>
+<body class="letter-page">
+
+  <!-- Ambient background layers -->
+  <div class="letter-glow letter-glow-purple" aria-hidden="true"></div>
+  <div class="letter-glow letter-glow-pink" aria-hidden="true"></div>
+  <div class="letter-petals-layer" id="letterPetalsLayer" aria-hidden="true"></div>
+  <div class="letter-fireflies-layer" id="letterFirefliesLayer" aria-hidden="true"></div>
+
+  <main class="letter-stage">
+
+    <!-- Scene 1: sealed envelope -->
+    <section class="letter-envelope-scene" id="letterEnvelopeScene">
+
+      <div
+        class="letter-envelope"
+        id="letterEnvelope"
+        role="button"
+        tabindex="0"
+        aria-label="Open the letter for Rashh"
+      >
+        <div class="letter-envelope-back"></div>
+
+        <div class="letter-envelope-paper-peek" id="letterEnvelopePaperPeek"></div>
+
+        <div class="letter-envelope-flap" id="letterEnvelopeFlap"></div>
+
+        <div class="letter-envelope-seal" id="letterEnvelopeSeal">
+          <span class="letter-envelope-seal-heart">❤️</span>
+        </div>
+      </div>
+
+      <p class="letter-envelope-caption">For Rashh...</p>
+      <p class="letter-envelope-hint" id="letterEnvelopeHint">tap the seal to open</p>
+
+    </section>
+
+    <!-- Scene 2: the open letter -->
+    <section class="letter-reading-scene" id="letterReadingScene" hidden>
+      <div class="letter-paper" id="letterPaper">
+        <h1 class="letter-title" id="letterTitle">💌 Dear Rashh...</h1>
+        <div class="letter-body" id="letterBody"></div>
+      </div>
+    </section>
+
+    <!-- Scene 3: the ending -->
+    <section class="letter-ending-scene" id="letterEndingScene" hidden>
+      <p class="letter-surprise-message" id="letterSurpriseMessage">
+        One more little surprise is waiting... 🌸
+      </p>
+      <button type="button" class="letter-continue-button" id="letterContinueBtn">
+        Continue ❤️
+      </button>
+    </section>
+
+  </main>
+
+  <!-- Full-screen fade-to-black overlay used when leaving the page -->
+  <div class="letter-fade-overlay" id="letterFadeOverlay" aria-hidden="true"></div>
+
+  <!-- Background music — plays continuously and loops for the whole page.
+       Playback is guarded in letter.js so a missing/blocked file never
+       blocks anything else on the page. -->
+  <audio id="letterBgMusic" loop preload="auto">
+    <source src="assets/music/letter.mp3" type="audio/mp4">
+  </audio>
+
+  <script src="js/letter.js"></script>
+</body>
+</html>

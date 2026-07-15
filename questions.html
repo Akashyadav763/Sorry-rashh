@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Cute Verification // R.A.S.H</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link
+  href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+  rel="stylesheet"
+/>
+
+<link rel="stylesheet" href="css/questions.css" />
+</head>
+<body class="question-page">
+
+  <!-- Ambient moving starfield -->
+  <canvas id="question-stars-canvas" class="question-stars-canvas"></canvas>
+
+  <!-- Soft glow orbs -->
+  <div class="question-glow question-glow-purple" aria-hidden="true"></div>
+  <div class="question-glow question-glow-pink" aria-hidden="true"></div>
+
+  <!-- Floating hearts are injected here by JS -->
+  <div class="question-hearts-layer" id="questionHeartsLayer" aria-hidden="true"></div>
+
+  <main class="question-stage">
+
+    <!-- Progress -->
+    <div class="question-progress-wrap" id="questionProgressWrap">
+      <span class="question-progress-label" id="questionProgressLabel">Question 1 of 10</span>
+      <div class="question-progress-track">
+        <div class="question-progress-fill" id="questionProgressFill"></div>
+      </div>
+    </div>
+
+    <!-- Question card -->
+    <section class="question-card" id="questionCard">
+
+      <p class="question-eyebrow" id="questionEyebrow"></p>
+      <h1 class="question-title" id="questionTitle"></h1>
+
+      <div class="question-text" id="questionText"></div>
+
+      <div class="question-options" id="questionOptions"></div>
+
+      <div class="question-response" id="questionResponse" hidden></div>
+
+    </section>
+
+    <!-- Success / ending card -->
+    <section class="question-success-card" id="questionSuccessCard" hidden>
+      <p class="question-success-eyebrow">Verification Complete ✅</p>
+
+      <ul class="question-checklist" id="questionChecklist">
+        <li class="question-checklist-item" data-label="Cute">
+          <span class="question-checklist-check">✔</span> Cute
+        </li>
+        <li class="question-checklist-item" data-label="Smile">
+          <span class="question-checklist-check">✔</span> Smile
+        </li>
+        <li class="question-checklist-item" data-label="Mukku">
+          <span class="question-checklist-check">✔</span> Mukku
+        </li>
+        <li class="question-checklist-item" data-label="Eyes">
+          <span class="question-checklist-check">✔</span> Eyes
+        </li>
+        <li class="question-checklist-item" data-label="Sweetness">
+          <span class="question-checklist-check">✔</span> Sweetness ✔ Unlimited
+        </li>
+      </ul>
+
+      <p class="question-success-status">
+        Status: <span class="question-success-status-value">Certified Rashh ❤️</span>
+      </p>
+
+      <button type="button" class="question-continue-button" id="questionContinueBtn">
+        Continue Our Journey ❤️
+      </button>
+    </section>
+
+  </main>
+
+<audio id="questionBgMusic" src="assets/music/questions.mp3" loop preload="auto"></audio>
+
+  <script src="js/questions.js"></script>
+</body>
+</html>

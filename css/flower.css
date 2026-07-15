@@ -1,0 +1,654 @@
+/* ===========================================================
+   FLOWER BLOOM - Hand Gesture Controller
+   =========================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Nunito:wght@400;600;700&display=swap');
+
+*,
+*::before,
+*::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html, body {
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    background: #000;
+    font-family: 'Inter', -apple-system, sans-serif;
+}
+
+/* ---- Container ---- */
+.container {
+    position: relative;
+    width: 100%;
+    height: 100%;
+}
+
+/* ---- Webcam Video ---- */
+#webcam {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scaleX(-1);
+    z-index: 1;
+    /* Cinematic fade-out is driven from JS by toggling .webcam-fadeout */
+    transition: opacity 2s ease, filter 2s ease;
+    opacity: 1;
+    filter: blur(0px) brightness(1);
+}
+
+#webcam.webcam-fadeout {
+    opacity: 0;
+    filter: blur(22px) brightness(0.35);
+    pointer-events: none;
+}
+
+/* ---- Canvas Overlay ---- */
+#canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    transform: scaleX(-1);
+    z-index: 2;
+    pointer-events: none;
+    transition: opacity 1.6s ease;
+}
+
+#canvas.canvas-fadeout {
+    opacity: 0;
+}
+
+/* ---- Finale Canvas (heart formation / golden particles / petal burst) ---- */
+#finaleCanvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 4;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 2s ease;
+}
+
+#finaleCanvas.visible {
+    opacity: 1;
+}
+
+/* ---- Background Gradients ---- */
+.gradient-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background:
+        radial-gradient(ellipse at 20% 10%, rgba(255, 120, 180, 0.10), transparent 55%),
+        radial-gradient(ellipse at 85% 85%, rgba(120, 90, 255, 0.10), transparent 55%),
+        linear-gradient(180deg, #05010a 0%, #0a0512 100%);
+}
+
+.glass-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+    background: rgba(10, 5, 15, 0.06);
+    backdrop-filter: blur(0.3px);
+    transition: background 2s ease;
+}
+
+/* ---- Vignette ---- */
+.vignette {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+    background: radial-gradient(
+        ellipse at center,
+        transparent 50%,
+        rgba(0, 0, 0, 0.4) 100%
+    );
+}
+
+/* ---- Loading Screen ---- */
+.loading-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(ellipse at center, #1a0a1e 0%, #0a0510 60%, #000 100%);
+    transition: opacity 0.8s ease, visibility 0.8s ease;
+}
+
+.loading-overlay.hidden {
+    opacity: 0;
+    visibility: hidden;
+}
+
+.loading-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 0 24px;
+}
+
+.loading-box h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(22px, 4vw, 34px);
+    color: rgba(255, 225, 235, 0.95);
+    margin-bottom: 10px;
+    text-shadow: 0 0 20px rgba(255, 120, 180, 0.4);
+}
+
+.loading-box p {
+    color: rgba(255, 200, 220, 0.6);
+    font-size: 14px;
+    font-weight: 300;
+    letter-spacing: 0.5px;
+    margin-bottom: 26px;
+}
+
+.loading-flower {
+    width: 80px;
+    height: 80px;
+    position: relative;
+    margin-bottom: 30px;
+}
+
+.loading-flower::before {
+    content: '✿';
+    font-size: 60px;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    animation: bloom-pulse 2s ease-in-out infinite;
+    filter: drop-shadow(0 0 15px rgba(255, 120, 180, 0.8));
+}
+
+@keyframes bloom-pulse {
+    0%, 100% {
+        transform: translate(-50%, -50%) scale(0.8);
+        opacity: 0.6;
+        filter: drop-shadow(0 0 10px rgba(255, 120, 180, 0.5));
+    }
+    50% {
+        transform: translate(-50%, -50%) scale(1.2);
+        opacity: 1;
+        filter: drop-shadow(0 0 25px rgba(255, 120, 180, 1));
+    }
+}
+
+.loading-bar {
+    width: 200px;
+    height: 3px;
+    border-radius: 3px;
+    background: rgba(255, 255, 255, 0.12);
+    overflow: hidden;
+}
+
+.loading-progress {
+    height: 100%;
+    width: 40%;
+    background: linear-gradient(90deg, #ff5082, #ffd0e0);
+    border-radius: 3px;
+    animation: loading-slide 1.4s ease-in-out infinite;
+}
+
+@keyframes loading-slide {
+    0% { transform: translateX(-100%); }
+    50% { transform: translateX(120%); }
+    100% { transform: translateX(-100%); }
+}
+
+.loading-text {
+    color: rgba(255, 200, 220, 0.9);
+    font-size: 16px;
+    font-weight: 300;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    animation: text-fade 2s ease-in-out infinite;
+}
+
+.loading-subtext {
+    color: rgba(255, 180, 200, 0.5);
+    font-size: 12px;
+    font-weight: 300;
+    letter-spacing: 2px;
+    margin-top: 10px;
+}
+
+@keyframes text-fade {
+    0%, 100% { opacity: 0.5; }
+    50% { opacity: 1; }
+}
+
+/* ---- Intro Card ---- */
+.flower-intro {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 90;
+    text-align: center;
+    max-width: 560px;
+    padding: 36px 40px;
+    background: rgba(15, 8, 20, 0.55);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(255, 150, 200, 0.18);
+    border-radius: 24px;
+    box-shadow: 0 20px 60px rgba(255, 60, 120, 0.15);
+    animation: intro-appear 1s ease forwards, intro-fade 1s ease forwards 5s;
+}
+
+.flower-intro h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(24px, 4vw, 36px);
+    color: rgba(255, 225, 235, 0.97);
+    margin-bottom: 18px;
+    text-shadow: 0 0 24px rgba(255, 120, 180, 0.45);
+}
+
+.flower-intro p {
+    color: rgba(255, 210, 225, 0.75);
+    font-size: 15px;
+    font-weight: 300;
+    line-height: 1.7;
+    margin-bottom: 6px;
+}
+
+@keyframes intro-appear {
+    from { opacity: 0; transform: translate(-50%, -46%); }
+    to { opacity: 1; transform: translate(-50%, -50%); }
+}
+
+@keyframes intro-fade {
+    to { opacity: 0; visibility: hidden; pointer-events: none; }
+}
+
+/* ---- Instruction Toast ---- */
+.instructions {
+    position: absolute;
+    bottom: 40px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 10;
+    display: flex;
+    gap: 22px;
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 150, 200, 0.2);
+    border-radius: 16px;
+    padding: 16px 28px;
+    color: rgba(255, 220, 240, 0.9);
+    font-size: 14px;
+    font-weight: 300;
+    letter-spacing: 0.5px;
+    text-align: center;
+    line-height: 1.6;
+    max-width: 520px;
+    transition: opacity 1s ease, transform 1s ease;
+    box-shadow: 0 8px 32px rgba(255, 100, 150, 0.1);
+}
+
+.instructions.hidden {
+    opacity: 0;
+    transform: translateX(-50%) translateY(20px);
+    pointer-events: none;
+}
+
+.instruction {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+}
+
+.instructions span {
+    color: rgba(255, 160, 200, 1);
+    font-weight: 600;
+}
+
+.instructions small {
+    color: rgba(255, 220, 235, 0.55);
+    font-size: 11px;
+    font-weight: 300;
+    letter-spacing: 0.3px;
+}
+
+/* ---- HUD (drawn on canvas, but keep a hook for future DOM HUD) ---- */
+.hud-hidden {
+    opacity: 0 !important;
+    pointer-events: none !important;
+}
+
+/* ===========================================================
+   CINEMATIC ENDING SEQUENCE
+   =========================================================== */
+
+.finale-sequence {
+    position: absolute;
+    inset: 0;
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    opacity: 0;
+}
+
+.finale-sequence.active {
+    opacity: 1;
+}
+
+/* ---- Dialogue lines ---- */
+.finale-dialogue {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    max-width: 680px;
+    width: 88%;
+    text-align: center;
+    padding: 0 20px;
+}
+
+.finale-line {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(20px, 3.6vw, 32px);
+    line-height: 1.6;
+    color: rgba(255, 235, 240, 0.98);
+    text-shadow: 0 0 28px rgba(255, 120, 180, 0.5), 0 2px 12px rgba(0,0,0,0.5);
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+    transition: opacity 1.4s ease, transform 1.4s ease;
+    white-space: pre-line;
+}
+
+.finale-line.show {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+}
+
+/* ---- Mission Card (glassmorphism) ---- */
+.mission-card {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -46%) scale(0.92);
+    width: min(420px, 86vw);
+    padding: 30px 30px 26px;
+    background: linear-gradient(160deg, rgba(255,255,255,0.10), rgba(255,255,255,0.03));
+    backdrop-filter: blur(24px) saturate(140%);
+    -webkit-backdrop-filter: blur(24px) saturate(140%);
+    border: 1px solid rgba(255, 200, 220, 0.28);
+    border-radius: 26px;
+    box-shadow:
+        0 30px 80px rgba(255, 60, 130, 0.22),
+        inset 0 1px 0 rgba(255,255,255,0.25);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 1.1s ease, transform 1.1s ease, visibility 1.1s;
+}
+
+.mission-card.show {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(-50%, -50%) scale(1);
+}
+
+.mission-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    letter-spacing: 0.5px;
+    color: #fff;
+    text-align: center;
+    margin-bottom: 20px;
+    text-shadow: 0 0 18px rgba(255, 150, 200, 0.5);
+}
+
+.mission-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-bottom: 22px;
+}
+
+.mission-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 15px;
+    color: rgba(255, 240, 245, 0.92);
+    font-weight: 500;
+    opacity: 0;
+    transform: translateX(-14px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+}
+
+.mission-item.show {
+    opacity: 1;
+    transform: translateX(0);
+}
+
+.mission-icon {
+    font-size: 18px;
+    filter: drop-shadow(0 0 6px rgba(255,150,200,0.6));
+}
+
+.mission-text {
+    flex: 1;
+}
+
+.mission-check {
+    color: #7CFFB2;
+    font-weight: 700;
+    text-shadow: 0 0 10px rgba(124, 255, 178, 0.7);
+}
+
+.mission-pending .mission-text {
+    color: rgba(255, 235, 200, 0.9);
+}
+
+.mission-item.mission-complete .mission-icon {
+    animation: mission-pop 0.6s ease;
+}
+
+@keyframes mission-pop {
+    0% { transform: scale(1); }
+    40% { transform: scale(1.5); }
+    100% { transform: scale(1); }
+}
+
+.mission-progress-track {
+    width: 100%;
+    height: 6px;
+    border-radius: 6px;
+    background: rgba(255,255,255,0.12);
+    overflow: hidden;
+}
+
+.mission-progress-bar {
+    height: 100%;
+    width: 0%;
+    border-radius: 6px;
+    background: linear-gradient(90deg, #ff5082, #ffd27a, #ff9ecf);
+    background-size: 200% 100%;
+    box-shadow: 0 0 14px rgba(255, 130, 180, 0.7);
+    transition: width 3.2s cubic-bezier(0.4, 0, 0.2, 1);
+    animation: progress-shimmer 2s linear infinite;
+}
+
+@keyframes progress-shimmer {
+    0% { background-position: 0% 50%; }
+    100% { background-position: 200% 50%; }
+}
+
+/* ---- One Last Thing moment ---- */
+.finale-last-thing {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 1.6s ease, visibility 1.6s;
+}
+
+.finale-last-thing.show {
+    opacity: 1;
+    visibility: visible;
+}
+
+.finale-last-heart {
+    font-size: 52px;
+    margin-bottom: 14px;
+    filter: drop-shadow(0 0 22px rgba(255, 90, 140, 0.8));
+    animation: heart-beat 1.6s ease-in-out infinite;
+}
+
+@keyframes heart-beat {
+    0%, 100% { transform: scale(1); }
+    25% { transform: scale(1.12); }
+    40% { transform: scale(0.98); }
+}
+
+.finale-last-thing p {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(20px, 3.4vw, 28px);
+    color: rgba(255, 235, 240, 0.95);
+    text-shadow: 0 0 24px rgba(255, 120, 180, 0.5);
+}
+
+/* ---- Final Button ---- */
+.final-button {
+    position: absolute;
+    bottom: 12%;
+    left: 50%;
+    transform: translate(-50%, 20px);
+    padding: 16px 36px;
+    font-family: 'Inter', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.4px;
+    color: #fff;
+    background: linear-gradient(135deg, rgba(255, 80, 130, 0.9), rgba(255, 150, 100, 0.85));
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 999px;
+    box-shadow: 0 12px 40px rgba(255, 70, 120, 0.4), inset 0 1px 0 rgba(255,255,255,0.4);
+    cursor: pointer;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 1.4s ease, transform 1.4s ease, visibility 1.4s, box-shadow 0.3s ease;
+    animation: button-glow 2.4s ease-in-out infinite;
+}
+
+.final-button.show {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translate(-50%, 0);
+}
+
+.final-button:hover {
+    box-shadow: 0 16px 50px rgba(255, 80, 140, 0.6), inset 0 1px 0 rgba(255,255,255,0.5);
+    transform: translate(-50%, -3px);
+}
+
+@keyframes button-glow {
+    0%, 100% { box-shadow: 0 12px 40px rgba(255, 70, 120, 0.4), inset 0 1px 0 rgba(255,255,255,0.4); }
+    50% { box-shadow: 0 12px 55px rgba(255, 140, 90, 0.6), inset 0 1px 0 rgba(255,255,255,0.5); }
+}
+
+/* ---- Petal Explosion Transition Overlay ---- */
+.petal-explosion {
+    position: absolute;
+    inset: 0;
+    z-index: 200;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.explosion-petal {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 14px;
+    height: 18px;
+    margin: -9px 0 0 -7px;
+    border-radius: 60% 60% 60% 0% / 70% 70% 30% 30%;
+    background: radial-gradient(circle at 30% 30%, #ffd6e5, #ff5082 70%);
+    opacity: 0;
+    box-shadow: 0 0 10px rgba(255, 130, 180, 0.6);
+    will-change: transform, opacity;
+}
+
+@keyframes petal-fly {
+    0% {
+        opacity: 0;
+        transform: translate(0, 0) rotate(0deg) scale(0.4);
+    }
+    12% {
+        opacity: 1;
+    }
+    70% {
+        opacity: 1;
+    }
+    100% {
+        opacity: 0;
+        transform: translate(var(--dx), var(--dy)) rotate(var(--rot)) scale(1.1);
+    }
+}
+
+/* ---- Reduced Motion ---- */
+@media (prefers-reduced-motion: reduce) {
+    * {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+/* ---- Responsive ---- */
+@media (max-width: 640px) {
+    .instructions {
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: center;
+        padding: 12px 18px;
+        bottom: 20px;
+    }
+
+    .mission-card {
+        padding: 24px 20px 20px;
+    }
+
+    .finale-line {
+        font-size: 18px;
+    }
+
+    .final-button {
+        bottom: 8%;
+        padding: 14px 28px;
+        font-size: 14px;
+    }
+}

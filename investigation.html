@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>R.A.S.H AI Investigation System</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link
+  href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+  rel="stylesheet"
+/>
+
+<link rel="stylesheet" href="css/investigation.css" />
+</head>
+<body class="investigation-page">
+
+  <!-- Ambient moving starfield, rendered on canvas -->
+  <canvas id="investigation-stars-canvas" class="investigation-stars-canvas"></canvas>
+
+  <!-- Soft floating glow orbs (pure CSS, decorative) -->
+  <div class="investigation-glow investigation-glow-purple" aria-hidden="true"></div>
+  <div class="investigation-glow investigation-glow-pink" aria-hidden="true"></div>
+
+  <main class="investigation-stage">
+
+    <div class="investigation-card" id="investigationCard">
+
+      <!-- Terminal chrome -->
+      <header class="investigation-terminal-header">
+        <div class="investigation-terminal-dots">
+          <span class="investigation-terminal-dot investigation-terminal-dot--red"></span>
+          <span class="investigation-terminal-dot investigation-terminal-dot--amber"></span>
+          <span class="investigation-terminal-dot investigation-terminal-dot--green"></span>
+        </div>
+        <span class="investigation-terminal-label">R.A.S.H // INVESTIGATION_CORE</span>
+        <span class="investigation-terminal-signal" id="investigationSignal" aria-hidden="true"></span>
+      </header>
+
+      <!-- Terminal body: one line visible at a time -->
+      <section class="investigation-terminal-body" aria-live="polite">
+        <p class="investigation-text" id="investigationText"></p><span class="investigation-cursor" id="investigationCursor">&#9608;</span>
+      </section>
+
+      <!-- Scan progress -->
+      <footer class="investigation-progress-wrap">
+        <div class="investigation-progress-meta">
+          <span class="investigation-progress-tag">CUTENESS SCAN</span>
+          <span class="investigation-progress-label" id="investigationProgressLabel">0%</span>
+        </div>
+        <div class="investigation-progress-track">
+          <div class="investigation-progress-fill" id="investigationProgressFill"></div>
+        </div>
+      </footer>
+
+    </div>
+
+    <button
+      type="button"
+      class="investigation-button"
+      id="investigationContinueBtn"
+    >
+      Continue Mission 🚀
+    </button>
+
+  </main>
+
+ <audio id="investigationBgMusic" src="assets/music/investigation.mp3" loop preload="auto"></audio>
+
+  <script src="js/investigation.js"></script>
+</body>
+</html>
